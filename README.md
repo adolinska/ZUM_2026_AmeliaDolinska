@@ -145,7 +145,7 @@ Wyniki na validation:
 |---|---|---|---|---|---|
 | Trivial baseline | 2 | Macro F1-score:  0.0001 | Accuracy: 0.0051, Macro precision: 0.0001, Macro recall: 0.0105 | Czas: 0.011612 s, Sprzęt: CPU | Brak uwag |
 | Baseline | 2 | Macro F1-score: 0.8946 | Accuracy: 0.8946, Macro precision: 0.9115, Macro recall: 0.9000 | Czas treningu z walidacją: 405.28 s, Sprzęt: CPU | Uzasadnienie preprocessingu oraz modelu znajduje się w `notebooks/02_baseline.ipynb` |
-| Podejście pretrained | 3 | | | | |
+| Podejście pretrained | 3 | Macro F1-score: 0.9784 | Accuracy: 0.9769, Macro precision: 0.9830, Macro recall: 0.9819 | Trening na GPU (NVIDIA L4). Czas treningu z walidacją: 159.59 s. | Brak uwag |
 | Rozszerzenie | 4 | | | | |
 
 Wynik na final test, wyłącznie dla finalnego systemu i dopiero po utworzeniu tagu `final-freeze`:
@@ -153,6 +153,21 @@ Wynik na final test, wyłącznie dla finalnego systemu i dopiero po utworzeniu t
 | System | Metryka główna | Metryki pomocnicze |
 |---|---|---|
 | [nazwa z `final_system.md`] | | |
+
+## Opis modelu pretrained (Zadanie 3)
+
+W Zadaniu 3 wykorzystany zostanie model ResNet-18, wstępnie wytrenowany na zbiorze danych ImageNet-1K. Model został wybrany ze względu na sprawdzoną skuteczność konwolucyjnych sieci rezydualnych w zadaniach klasyfikacji obrazów. Jej głębokość pozwala na stopniowe łączenie prostszych cech w bardziej złożone reprezentacje, co może być przydatne również w zadaniu klasyfikacji hieroglifów.
+
+- **Pretraining Objective:** ResNet-18 został wstępnie wytrenowany do zadania nadzorowanej klasyfikacji obrazów. Architektura została zaprojektowana w celu rozwiązania problemu degradacji, występującego podczas trenowania głębokich sieci neuronowych. W tym celu wprowadzono podejście oparte na uczeniu rezydualnym, wykorzystujące bloki rezydualne, które ułatwiają optymalizację głębszych sieci. Wykorzystane w tym eksperymencie wagi zostały wytrenowane na zbiorze ImageNet-1K, w zadaniu klasyfikacji obrazów do 1000 kategorii. Dzięki temu model nauczył się rozpoznawać różnorodne cechy wizualne, takie jak kształty, tekstury i bardziej złożone wzory.
+- **Dane pretrainingowe:** W publikacji *Deep Residual Learning for Image Recognition* opisano trening na zbiorze ImageNet 2012, zawierającym około 1,28 miliona obrazów treningowych przypisanych do 1000 klas. Dokumentacja Torchvision wskazuje, że wykorzystane w tym zadaniu wagi `IMAGENET1K_V1` odtwarzają wyniki publikacji przy zastosowaniu uproszczonej procedury treningowej.
+- **Architektura:** ResNet-18 jest konwolucyjną siecią neuronową składającą się z 18 warstw z parametrami uczonymi. Wykorzystuje bloki rezydualne, w których wejście jest dodawane do wyniku przekształcenia wykonywanego przez warstwy konwolucyjne. W oryginalnej architekturze końcowa reprezentacja przechodzi przez Global Average Pooling, a następnie warstwę w pełni połączoną, generującą wyniki dla 1000 klas ImageNet.
+- **Sposób uzyskania reprezentacji:** W tym eksperymencie oryginalna warstwa klasyfikacyjna została zastąpiona nową warstwą liniową z 95 wyjściami, odpowiadającymi liczbie klas hieroglifów. Wektor 512 cech, uzyskany po globalnym uśrednianiu przestrzennym, stanowi reprezentację obrazu przekazywaną do nowej warstwy klasyfikacyjnej. Wykorzystane zostają zatem reprezentacje cech wyuczone podczas wcześniejszego treningu na ImageNet-1K.
+- **Licencja wag:** Dokumentacja Torchvision nie określa jednoznacznie licencji samych wag `IMAGENET1K_V1`. Dlatego nie przypisuję im konkretnej licencji.
+- **Rozmiar wejściowy:** Dla wykorzystanych wag standardowy rozmiar obrazu wynosi 224 × 224 piksele i został zastosowany również w tym eksperymencie. Dokumentacja zaleca przeskalowanie obrazu do 256 pikseli, a następnie wycięcie centralnego fragmentu o rozmiarze 224 × 224. W tym eksperymencie zastosowano jednak własny preprocessing: wycinanie hieroglifów oraz dopasowanie obrazu do rozmiaru 224 × 224 piksele. Ten rozmiar jest zalecany dla wykorzystanych wag, nie jest jednak sztywnym ograniczeniem architektury. Limit długości wejścia nie został opisany w orginalnej publikacji ani w dokumentacji Tourchvision, ponieważ ResNet-18 przetwarza obrazy, a nie sekwencje.
+- **Parametry trenowane i zamrożone:** Trenowana jest wyłącznie nowa warstwa klasyfikacyjna. Pozostałe parametry ResNet-18, pochodzące z wcześniejszego treningu na ImageNet-1K, pozostają zamrożone.
+
+Dokumentacja Torchvision: https://docs.pytorch.org/vision/2.0/models/generated/torchvision.models.resnet18.html
+Orginalna publikacja: https://arxiv.org/abs/1512.03385
 
 ## Finalny system (Zadanie 5)
 
@@ -173,9 +188,9 @@ path = kagglehub.dataset_download(
 print("Path to dataset files:", path)
 ```
 
-- **Kolejność uruchamiania:** Kod do Zadania 1: `notebooks/01_data_and_protocol.ipynb`. Kod do Zadania 2: `notebooks/02_baseline.ipynb`.
-- **Sprzęt:** Google Colab (Zadanie 1,2 - CPU)
-- **Przybliżony czas wykonania:** Zadanie 1 - około 10 sekund. Zadanie 2 - około 8 minut. Czas wykonania nie uwzględnienia ewentualnego czasu pobierania danych.
+- **Kolejność uruchamiania:** Kod do Zadania 1: `notebooks/01_data_and_protocol.ipynb`. Kod do Zadania 2: `notebooks/02_baseline.ipynb`. Kod do Zadania 3: `notebooks/03_pretrained.ipynb`.
+- **Sprzęt:** Google Colab (Zadanie 1,2 - CPU, Zadanie 3 - GPU NVIDIA L4)
+- **Przybliżony czas wykonania:** Zadanie 1 - około 10 sekund. Zadanie 2 - około 8 minut. Zadanie 3 - około 3 minuty. Czas wykonania nie uwzględnienia ewentualnego czasu pobierania danych.
 
 ## Ograniczenia
 
@@ -188,6 +203,7 @@ print("Path to dataset files:", path)
 | 17.10.2026 | Zadanie 1 | Dodanie plików do Zadania 1 oraz aktualizacja README.md |
 | 14.11.2026 | Zadanie 1 | Doprecyzowanie protokołu oraz założeń do Zadania 1 w README.md |
 | 14.11.2026 | Zadanie 2 | Dodanie plików do Zadania 2, wyników modelu na validation, uzupełnienie dziennika eksperymentów oraz aktualizacja README.md |
+| 12.12.2026 | Zadanie 3 | Dodanie plików do Zadania 3, wyników modelu na validation, uzupełnienie dziennika eksperymentów oraz aktualizacja README.md |
 
 ## Licencja projektu
 
