@@ -143,9 +143,9 @@ Wyniki na validation:
 
 | Podejście | Zadanie | Metryka główna | Metryki pomocnicze | Czas i sprzęt | Uwagi |
 |---|---|---|---|---|---|
-| Trivial baseline | 2 | Macro F1-score:  0.0001 | Accuracy: 0.0051, Macro precision: 0.0001, Macro recall: 0.0105 | Czas: 0.011612 s, Sprzęt: CPU | Brak uwag |
+| Trivial baseline | 2 | Macro F1-score:  0.0001 | Accuracy: 0.0051, Macro precision: 0.0001, Macro recall: 0.0105 | Czas: 0.007442 s, Sprzęt: CPU | Brak uwag |
 | Baseline | 2 | Macro F1-score: 0.8946 | Accuracy: 0.8946, Macro precision: 0.9115, Macro recall: 0.9000 | Czas treningu z walidacją: 405.28 s, Sprzęt: CPU | Uzasadnienie preprocessingu oraz modelu znajduje się w `notebooks/02_baseline.ipynb` |
-| Podejście pretrained | 3 | Macro F1-score: 0.9784 | Accuracy: 0.9769, Macro precision: 0.9830, Macro recall: 0.9819 | Trening na GPU (NVIDIA L4). Czas treningu z walidacją: 159.59 s. | Brak uwag |
+| Podejście pretrained | 3 | Macro F1-score: 0.9784 | Accuracy: 0.9769, Macro precision: 0.9830, Macro recall: 0.9819 | Trening na GPU (NVIDIA L4). Czas treningu z walidacją: 159.59 s. | Koszt obliczeniowy został podany w `experiment_log_template.md` |
 | Rozszerzenie | 4 | | | | |
 
 Wynik na final test, wyłącznie dla finalnego systemu i dopiero po utworzeniu tagu `final-freeze`:
@@ -204,6 +204,7 @@ print("Path to dataset files:", path)
 | 14.11.2026 | Zadanie 1 | Doprecyzowanie protokołu oraz założeń do Zadania 1 w README.md |
 | 14.11.2026 | Zadanie 2 | Dodanie plików do Zadania 2, wyników modelu na validation, uzupełnienie dziennika eksperymentów oraz aktualizacja README.md |
 | 12.12.2026 | Zadanie 3 | Dodanie plików do Zadania 3, wyników modelu na validation, uzupełnienie dziennika eksperymentów oraz aktualizacja README.md |
+| 13.12.2026 | Zadanie 3 | Aktualizacja README.md |
 
 ## Licencja projektu
 
